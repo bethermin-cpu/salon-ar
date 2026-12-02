@@ -45,7 +45,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const VERSION='24/11 D1';             // affichée en haut de la page et sur le panneau du casque : vérifier que le casque a bien la dernière version
+const VERSION='02/12 D2';             // affichée en haut de la page et sur le panneau du casque : vérifier que le casque a bien la dernière version
 const $=s=>document.querySelector(s), msg=t=>{$('#msg').textContent=t};
 $('#version').textContent='· version '+VERSION;
 const vue=$('#vue');
@@ -314,7 +314,7 @@ function hauteurTexte(){
 const CMD=[
  {t:'Modèle',b:[{l:'◀',a:()=>{E.modele=(E.modele+CAT.modeles.length-1)%CAT.modeles.length;E.variante=0}},{l:()=>'Daikin '+modele().id,w:2,on:()=>true},{l:'▶',a:()=>{E.modele=(E.modele+1)%CAT.modeles.length;E.variante=0}}]},
  {t:'Couleur',b:()=>modele().variantes.map((v,i)=>({l:v.nom,a:()=>E.variante=i,on:()=>E.variante===i}))},
- {t:'Objet à poser et à régler',b:[{l:'Unité intérieure',a:()=>E.poser='ui',on:()=>E.poser==='ui'},{l:'Groupe extérieur',a:()=>E.poser='grp',on:()=>E.poser==='grp'}]},
+ {t:()=>'Objet à poser et à régler'+(modeXR==='ar'?` · unité ${MOT_POSE[POSE.ui]}, groupe ${MOT_POSE[POSE.grp]}`:''),b:[{l:'Unité intérieure',a:()=>E.poser='ui',on:()=>E.poser==='ui'},{l:'Groupe extérieur',a:()=>E.poser='grp',on:()=>E.poser==='grp'}]},
  {t:()=>'Hauteur : '+hauteurTexte(),b:[{l:'▼ 5 cm',a:()=>pas(-.05)},{l:'▲ 5 cm',a:()=>pas(.05)}]},
  {t:'Goulottes de l\'unité (50 cm)',b:[['D_horizontale','Droite ↔'],['D_verticale','Droite ↓'],['G_horizontale','Gauche ↔'],['G_verticale','Gauche ↓']].map(([k,l])=>({l,a:()=>E.goulUI[k]=!E.goulUI[k],on:()=>E.goulUI[k]}))},
  {t:'Goulottes du groupe (2 m)',b:[['D_monte','Droite ↑'],['D_descend','Droite ↓'],['G_monte','Gauche ↑'],['G_descend','Gauche ↓']].map(([k,l])=>({l,a:()=>E.goulGRP[k]=!E.goulGRP[k],on:()=>E.goulGRP[k]}))},
@@ -359,7 +359,7 @@ function dessinerPanneau(){
     y+=92+22;
   }
   c.fillStyle='#9fb2c6';c.font='26px system-ui,sans-serif';c.textAlign='left';
-  c.fillText(modeXR==='ar'?(murVu?'Mur détecté (anneau vert) : gâchette pour poser dessus.':'Pas de mur détecté : la gâchette pose à 1,5 m devant la manette.'):'Poignée : rappeler ce panneau devant soi.',36,HP-78);
+  c.fillText(modeXR==='ar'?(murVu?'Mur détecté (anneau vert) : gâchette pour poser, 2e appui pour effacer.':'Pas de mur : la gâchette pose à 1,5 m, 2e appui pour effacer.'):'Poignée : rappeler ce panneau devant soi.',36,HP-78,952);
   if(modeXR==='ar')c.fillText('Poignée : rappeler ce panneau. '+etatAR,36,HP-36);
   c.font='20px system-ui,sans-serif';c.fillStyle='#6f8193';c.fillText('Version '+VERSION+(diagXR?' · '+diagXR:''),36,HP-10);
   tex.needsUpdate=true;
@@ -375,8 +375,10 @@ function poserDevantSoi(){            // AR : les deux objets apparaissent tout 
   const garde=E.poser;
   poserContreMur(ancreUI,p.clone().addScaledVector(d,1.6).addScaledVector(cote,-.7).setY(1.9),n);
   poserContreMur(ancreGRP,p.clone().addScaledVector(d,1.6).addScaledVector(cote,.8).setY(.6),n);
-  E.poser=garde;
+  E.poser=garde;POSE.ui=POSE.grp='apercu';rafraichirUI();
 }
+// AR : chaque objet se pose ou s'efface seul (1er appui : posé à l'endroit visé, 2e appui : effacé, 3e : reposé…)
+const POSE={ui:'apercu',grp:'apercu'}, MOT_POSE={apercu:'en aperçu',pose:'posé',efface:'effacé'};
 reticule=new THREE.Mesh(new THREE.RingGeometry(.05,.065,32),new THREE.MeshBasicMaterial({color:0x00c853,side:THREE.DoubleSide}));
 reticule.matrixAutoUpdate=false;reticule.visible=false;scene.add(reticule);
 const rc=new THREE.Raycaster(), tmpM=new THREE.Matrix4(), HAUT=new THREE.Vector3(0,1,0);
@@ -401,11 +403,13 @@ function surSelection(ctrl){
     if(h){const px=h.uv.x*1024,py=(1-h.uv.y)*HP, z=zones.find(z=>px>=z.x&&px<=z.x+z.w&&py>=z.y&&py<=z.y+z.h);if(z){z.a();appliquer()}return}
   }
   if(modeXR!=='ar')return;
-  const ancre=E.poser==='ui'?ancreUI:ancreGRP;
+  const cle=E.poser, ancre=cle==='ui'?ancreUI:ancreGRP;
+  if(POSE[cle]==='pose'){ancre.visible=false;POSE[cle]='efface';rafraichirUI();return}   // 2e appui : on l'efface
   if(dernierHit)poserContreMur(ancre,dernierHit.point,dernierHit.normale);
   else{                                // pas de mur détecté : pose à 1,5 m le long du rayon, face à soi
     const p=rc.ray.at(1.5,new THREE.Vector3()), n=rc.ray.direction.clone().negate();poserContreMur(ancre,p,n);
   }
+  POSE[cle]='pose';rafraichirUI();
 }
 for(let i=0;i<2;i++){
   const c=renderer.xr.getController(i);
