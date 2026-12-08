@@ -45,7 +45,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const VERSION='02/12 D2';             // affichée en haut de la page et sur le panneau du casque : vérifier que le casque a bien la dernière version
+const VERSION='08/12 D3';             // affichée en haut de la page et sur le panneau du casque : vérifier que le casque a bien la dernière version
 const $=s=>document.querySelector(s), msg=t=>{$('#msg').textContent=t};
 $('#version').textContent='· version '+VERSION;
 const vue=$('#vue');
@@ -86,14 +86,14 @@ chargeur.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.n
 const charge=u=>new Promise((ok,ko)=>chargeur.load(u+'?v='+encodeURIComponent(VERSION),g=>ok(g.scene),undefined,ko));   // ?v= : pas de vieux modèle en cache
 
 // ---- vue détaillée : coques rendues transparentes, pièces masquées, vue éclatée (décalages en mm, axes x droite, y haut, z avant), légendes
-const COQUE=/_(Corps|Facade|Joues|Bandeau_haut|Volet|Grille_aspiration)(\d{3})?$|^GRP_(Socle|Toit|Flanc_droit|Panneau_avant_droit|Montants|Facade_pavillon|Cadre_grille|Grille_lames|Grille_bossages|Capot_raccordement|Moyeu_grille)/;
+const COQUE=/_(Corps|Facade|Joues|Bandeau_haut|Volet|Grille_aspiration)(\d{3})?$|^GRP_(Socle|Toit|Flanc_droit|Panneau_avant_droit|Montants|Facade_pavillon|Cadre_grille|Grille_lames|Grille_bossages|Capot_raccordement|Moyeu_grille|Poignee_creux|Poignee_bords|Etiquette_plaque|Etiquette_A2L|Grille_fente)/;
 const MASQUE=/_(Bouche_soufflage|Grille_fond|Filtre_[GD])(\d{3})?$|^GRP_(Interieur|Tole_raccords)/;
 const ECLATE=[
  [/_Facade(\d{3})?$/,[0,40,280]],[/_Bandeau_haut/,[0,110,210]],[/_Filtre_[GD]/,[0,20,190]],[/_Volet(\d{3})?$/,[0,-70,170]],[/_Grille_(aspiration|fond)/,[0,130,0]],
  [/_INT_(Echangeur|Flasques|Epingles_cuivre)/,[0,40,70]],[/_INT_Turbine/,[0,-120,40]],[/_INT_Moteur_turbine/,[150,-120,40]],[/_INT_Palier/,[-90,-120,40]],
  [/_INT_(Bac_condensats|Tuyau_condensats)/,[0,-190,120]],[/_INT_(Boitier_electronique|Carte_electronique|Composants|Bornier)/,[210,0,0]],[/_INT_Moteur_volet/,[210,-70,0]],
  [/_INT_(Tubes_cuivre|Ecrous_flare|Isolant)/,[0,-250,0]],
- [/^GRP_Toit/,[0,330,0]],[/^GRP_Capot_raccordement/,[430,0,0]],[/^GRP_(Cadre_grille|Grille_lames|Grille_bossages|Grille_vis|Plaque_logo|Moyeu_grille)|^GRP_Logo(\d{3})?$/,[0,0,430]],
+ [/^GRP_Toit/,[0,330,0]],[/^GRP_Capot_raccordement/,[430,0,0]],[/^GRP_(Cadre_grille|Grille_lames|Grille_bossages|Grille_vis|Grille_fente|Plaque_logo|Moyeu_grille)|^GRP_Logo(\d{3})?$/,[0,0,430]],
  [/^GRP_Facade_pavillon/,[0,0,310]],[/^GRP_Helice/,[0,0,200]],[/^GRP_INT_Moteur_ventilateur/,[0,0,90]],[/^GRP_Panneau_avant_droit/,[0,0,330]],[/^GRP_Flanc_droit/,[250,0,0]],
  [/^GRP_INT_Boitier_electrique/,[0,170,0]],[/^GRP_INT_Jaquette/,[60,0,210]],
 ];
