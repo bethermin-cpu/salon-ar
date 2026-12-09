@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Studio de Plantelune · visite 3D, VR et AR</title>
+<meta name="description" content="Maquette interactive du studio bioclimatique en bois de Plantelune (Morvan) : visite 3D, réalité virtuelle et réalité augmentée.">
+<meta name="theme-color" content="#1f2a22">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loader"><div class="box"><div class="title">Studio de Plantelune</div><div class="bar"><span id="bar"></span></div><div id="loadtxt">Chargement du modèle…</div></div></div>
+
+<header id="top">
+  <div class="brand"><b>Studio de Plantelune</b><span>Projet de gîte bioclimatique · esquisse v2 · BetherSun</span></div>
+  <div class="icons"><button id="btnPanel" class="icon menu" aria-label="Afficher ou masquer le menu">☰</button><button id="btnInfo" class="icon" aria-label="Informations">i</button></div>
+</header>
+
+<aside id="panel">
+  <section>
+    <h3>Points de vue</h3>
+    <div id="spots" class="chips"></div>
+  </section>
+  <section>
+    <h3>Lumière</h3>
+    <div id="moments" class="chips"></div>
+  </section>
+  <section>
+    <h3>Affichage</h3>
+    <div class="chips">
+      <button id="btnPlan" class="chip">Plan coupé à 1,40 m</button>
+      <button id="btnVeg" class="chip on">Végétation</button>
+    </div>
+  </section>
+  <section id="xr">
+    <h3>Immersion</h3>
+    <div class="chips">
+      <button id="btnVR" class="chip xr" disabled>Casque VR</button>
+      <button id="btnAR" class="chip xr" disabled>Réalité augmentée</button>
+    </div>
+    <p id="xrMsg" class="small"></p>
+  </section>
+</aside>
+
+<div id="hint">Glisser pour tourner · pincer pour zoomer · toucher le sol pour s'y rendre</div>
+
+<div id="info" hidden>
+  <div class="card">
+    <button class="close" id="infoClose" aria-label="Fermer">×</button>
+    <h2>Le studio en bref</h2>
+    <ul>
+      <li><b>6,20 × 3,20 m</b> hors tout, soit 19,8 m² d'emprise (sous le seuil de 20 m²), 14,2 m² intérieurs.</li>
+      <li>Ossature et bardage en Douglas, isolation biosourcée, cloison en briques de terre crue, posé sur pieux vissés : aucun arbre coupé.</li>
+      <li>Toit monopente plein sud : 12 modules (5,4 kWc) et une casquette de 3 modules bifaciaux (1,35 kWc) qui protège la baie du soleil d'été et laisse entrer celui d'hiver.</li>
+      <li>Environ 8 MWh produits par an pour 2,2 MWh consommés.</li>
+      <li>Dans le Morvan (Nièvre), à l'entrée d'un jardin, près de la route, sans couper d'arbre.</li>
+    </ul>
+    <h2>Comment naviguer</h2>
+    <ul>
+      <li><b>Écran</b> : un doigt pour tourner, deux pour zoomer ; touchez le sol ou le plancher pour y marcher.</li>
+      <li><b>Casque VR</b> (Cardboard ou casque autonome) : regardez un endroit du sol et touchez l'écran ou la gâchette pour vous y téléporter.</li>
+      <li><b>Réalité augmentée</b> (Android avec ARCore) : visez le sol, touchez pour poser le studio à l'échelle 1, ou passez en maquette pour le poser sur une table.</li>
+    </ul>
+    <p class="small">Esquisse d'étude, non contractuelle. Terrain, relief et orthophoto : IGN. Modèle réalisé avec Blender.</p>
+  </div>
+</div>
+
+<div id="arUI" hidden>
+  <div class="arTop"><span id="arTxt">Visez le sol puis touchez l'écran pour poser le studio</span></div>
+  <div class="arBottom">
+    <button id="arScale" class="chip">Maquette 1/25</button>
+    <button id="arRot" class="chip">Tourner 45°</button>
+    <button id="arMove" class="chip">Déplacer</button>
+    <button id="arExit" class="chip">Quitter</button>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
